@@ -1,5 +1,6 @@
 [workspace]
 members = [
+    "crates/oniro",
     "crates/oniro_derive",
 ]
 resolver = "3"
@@ -13,6 +14,7 @@ repository = "https://github.com/AndrejOrsula/oniro"
 
 [workspace.dependencies]
 clap = { version = "4.6", features = ["derive"] }
+oniro = { path = "crates/oniro", version = "0.1.0" }
 oniro_derive = { path = "crates/oniro_derive", version = "0.1.0" }
 pyo3 = { version = "0.30.1", default-features = false, features = ["macros"] }
 serde = { version = "1.0.229", features = ["derive"] }

@@ -1,0 +1,18 @@
+{
+  "schema_version": 6,
+  "algo": "reinforce",
+  "env": "cartpole",
+  "seed": 2702,
+  "iterations": 1,
+  "resumed_from": null,
+  "final_metric": 0.0,
+  "checkpoints": [
+    "policy.safetensors"
+  ],
+  "resolved_tier": "cpu",
+  "normalize_obs": false,
+  "normalize_reward": false,
+  "normalize_epsilon": 1e-08,
+  "artifact_manifest_schema": 3,
+  "obs_layout_fingerprint": "sha256:42924e8a5e3e3ffc035ff46514281c1abbbb64242cb814c900602ad8be9c12b6"
+}

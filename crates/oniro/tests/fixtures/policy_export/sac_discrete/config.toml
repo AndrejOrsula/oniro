@@ -1,0 +1,11 @@
+[run]
+steps = 1
+seed = 2705
+tier = "cpu"
+
+[train]
+algo = "sac"
+env = "cartpole"
+
+[sac]
+hidden = 8

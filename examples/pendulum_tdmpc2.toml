@@ -1,0 +1,44 @@
+# Pendulum TD-MPC2 (continuous MPPI). Run with:
+#   cargo run -p oniro_cli -- run --config examples/pendulum_tdmpc2.toml
+# Steps count rounds; random return is about -1300; solved is -200 on 200-step episodes.
+[run]
+slug = "pendulum_tdmpc2"
+steps = 60
+
+[train]
+algo = "tdmpc2"
+env = "pendulum"
+gamma = 0.99                # discount factor
+max_episode_steps = 200     # episode step cap
+
+# Continuous TD-MPC2 hyper-parameters. Only `reward_scale` differs from the defaults.
+[tdmpc2_continuous]
+latent = 50
+hidden = 128
+num_q = 2
+horizon = 5                 # MPPI planning horizon
+learning_rate = 0.0003
+policy_lr = 0.0003          # the policy prior's own optimiser
+batch_size = 128
+grad_clip = 1.0            # Prevents the measured seed-dependent solve-then-forget.
+q_ema_tau = 0.99
+consistency_coef = 1.0
+reward_coef = 1.0
+continue_coef = 1.0
+value_coef = 1.0
+entropy_coef = 0.001        # log_std-mean entropy proxy on the policy
+reward_scale = 0.0625       # Raw reward is about -8/step; 1/16 brings it near the ±1 loss scale.
+continue_pos_weight = 5.0
+plan_samples = 256          # MPPI action sequences per iteration
+plan_pi_samples = 24        # extra policy-prior rollouts per iteration
+plan_elites = 32
+plan_iters = 4
+plan_temperature = 0.5
+plan_init_std = 0.5         # fraction of the action half-range
+plan_min_std = 0.05
+explore_std = 0.3           # collection exploration floor (fraction of half-range)
+prefill_episodes = 20
+episodes_per_round = 2
+updates_per_round = 60      # gradient updates per round
+eval_every = 3
+eval_episodes = 5

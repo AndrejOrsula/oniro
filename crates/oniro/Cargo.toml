@@ -1,0 +1,211 @@
+[package]
+name = "oniro"
+description = "Model-free and model-based reinforcement learning in Rust with Burn"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "../../README.md"
+keywords = ["reinforcement", "rl", "machine-learning", "burn", "gymnasium"]
+categories = ["science", "algorithms"]
+include = ["/Cargo.toml", "/LICENSE-APACHE", "/LICENSE-MIT", "src/**", "examples/**"]
+
+# docs.rs documents the GPU-resident trainers too; `wedge` enables `gpu` and `webgpu-probe`.
+[package.metadata.docs.rs]
+features = ["wedge"]
+
+[features]
+# `gymnasium` enables the environments used for training. Without default features, the crate
+# provides config, errors, and metrics without training modules.
+default = ["gymnasium"]
+# Tracing facade only. Libraries do not install a global subscriber; applications choose routing
+# and filters.
+observability = ["dep:tracing"]
+gymnasium = [
+    "dep:gymnasium",
+    "dep:world_model",
+    "burn/safetensors",
+    "dep:rand_distr",
+    "dep:tempfile",
+    "observability",
+]
+gymnasium_rapier = ["gymnasium", "gymnasium/rapier"]
+# Opt-in wgpu/Vulkan backend for GPU training, useful for pixel and convolution workloads. CPU/Flex
+# results are deterministic; parallel GPU reductions are not bit-reproducible.
+gpu = ["burn/wgpu", "dep:cubecl", "cubecl/wgpu"]
+# Full wedge: GPU training and Gymnasium's on-device environment, driven by a Burn policy net,
+# plus the browser WebGPU lifecycle (`try_init_webgpu` and `WebGpuReady`). See
+# `tests/burn_cubecl_wedge.rs`.
+wedge = ["gpu", "gymnasium", "gymnasium/cubecl-wgpu", "webgpu-probe", "dep:web-time", "dep:log"]
+# Read-only adapter probe (`probe_webgpu` and `WebGpuCapability`) using raw `wgpu`. The CPU browser
+# needs this for its tier badge (`feature:webgpu-probe` in `docs/api_policy.md`). Adding Burn's Wgpu
+# backend links CubeCL kernels into the wasm bundle. `wgpu/default` matches the defaults supplied by
+# Burn's `cubecl-wgpu`.
+webgpu-probe = ["dep:wgpu", "wgpu/default"]
+# Criterion benchmarks in `benches/hot_paths.rs`; exposes internal functions through hidden
+# `bench_support` without widening the public API. Enables `gymnasium`, which provides those functions.
+bench = ["gymnasium"]
+
+[dependencies]
+world_model = { version = "0.1.0", default-features = false, features = ["training"], optional = true }
+gymnasium = { version = "0.1.0", default-features = false, features = ["envs", "serde"], optional = true }
+# Burn powers Oniro training. The CPU path uses single-threaded Rust Flex with autodiff; GPU backends
+# are opt-in. `flex` disables `burn-flex` defaults (`simd`, `rayon`, `x86-v4`), so exact-results tests
+# use scalar elementwise kernels. `gemm` selects FMA (x86-64) or NEON (aarch64) for matrix products.
+burn = { workspace = true, features = ["flex", "autodiff", "optim"] }
+# Wasm-safe monotonic clock: `web_time::Instant` maps to `std::time::Instant` on native and
+# `performance.now()` on wasm. Used for opt-in wedge trainer phase measurements and shared with eframe.
+web-time = { version = "1", optional = true }
+# Wedge browser trainers send opt-in `[measure]` lines to the browser console or native stderr.
+# Logging is a no-op unless an application installs a logger.
+log = { version = "0.4", optional = true }
+libc.workspace = true
+rand = { version = "0.10", default-features = false, features = ["std", "std_rng"] }
+# Gaussian sampling for the continuous TD-MPC2 policy and MPPI planner. Used only by
+# `tdmpc2_continuous` with `gymnasium`; version 0.6 matches Burn's rand 0.10 dependency.
+rand_distr = { version = "0.6", optional = true }
+# Direct cubecl 0.11 dependency unifies with Burn 0.22's cubecl-core, so a cubecl `Handle` and Burn
+# wgpu tensor share a buffer. Used by `gpu` and the Burn/cubecl bridge test. Default features stay
+# off, as in Gymnasium: cubecl-runtime's default `persistence` autotune cache would compile an SQL
+# engine into the browser build. Native builds keep the cache through the target table below.
+cubecl = { version = "0.11.4", default-features = false, features = ["std", "stdlib"], optional = true }
+# Raw `wgpu`, pinned to Burn's cubecl-wgpu 0.11 version. `src/webgpu.rs` uses `request_adapter` to
+# return an error when no adapter exists before calling `init_setup_async`. Used by `webgpu-probe`,
+# including the CPU browser crate; keep it outside `wedge` so that browser retains adapter detection.
+# `fragile-send-sync-non-atomic-wasm` matches cubecl-wgpu and avoids a duplicate build.
+wgpu = { version = "30", default-features = false, features = ["fragile-send-sync-non-atomic-wasm"], optional = true }
+oniro_derive.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+tracing = { workspace = true, optional = true }
+tempfile = { workspace = true, optional = true }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+cap-primitives = "4.0.3"
+# CubeCL's on-disk autotune cache for native `gpu` builds.
+cubecl = { version = "0.11.4", default-features = false, features = ["persistence"], optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+criterion = "0.8"
+libtest-mimic = "0.8.2"
+# Minimal `block_on` for the native `webgpu::try_init` error-handling test.
+pollster = "1"
+
+# Criterion benchmarks cover pure-host returns, GAE, and replay sampling.
+# Run: `cargo bench -p oniro --features bench`.
+[[bench]]
+name = "hot_paths"
+harness = false
+required-features = ["bench"]
+
+# Device benchmarks cover `into_data()` round-trips at Dreamer and MPPI shapes and two resident
+# selectors. They need a wgpu adapter at runtime, so use `wedge`.
+# Run: `cargo bench -p oniro --features wedge --bench device_paths`.
+[[bench]]
+name = "device_paths"
+harness = false
+required-features = ["wedge"]
+
+# On-device Burn<->cubecl bridge proof (the wedge's substrate): needs the wgpu GPU backend.
+[[test]]
+name = "burn_cubecl_bridge"
+required-features = ["gpu"]
+
+# The full wedge: a Burn policy net driving gymnasium's resident env on-device.
+[[test]]
+name = "burn_cubecl_wedge"
+required-features = ["wedge"]
+
+# This test imports environment and lane modules enabled by `gymnasium`. Requiring the feature keeps
+# the minimal-core command (`--all-targets --no-default-features`) from compiling unavailable modules.
+[[test]]
+name = "lanes_conformance"
+required-features = ["gymnasium"]
+
+# Real REINFORCE training driven by the large-N GPU-resident collector.
+[[test]]
+name = "reinforce_resident"
+required-features = ["wedge"]
+
+# Model-based TD-MPC2 on the resident collector, run long enough to show it solves CartPole.
+[[example]]
+name = "tdmpc2_resident_solve"
+required-features = ["wedge"]
+
+# Model-based continuous TD-MPC2 on the resident collector with its MPPI planner, showing it learns
+# Pendulum.
+[[example]]
+name = "tdmpc2_resident_continuous_solve"
+required-features = ["wedge"]
+
+# Model-based DreamerV3 on the resident collector, run long enough to show it learns CartPole.
+[[example]]
+name = "dreamer_resident_solve"
+required-features = ["wedge"]
+
+# Off-policy DQN through the resident collector (fixed-minibatch update).
+[[test]]
+name = "dqn_resident"
+required-features = ["wedge"]
+
+# Pixel wedge: a conv net trained through the resident collector on on-device renders.
+[[test]]
+name = "pixel_resident"
+required-features = ["wedge"]
+
+# Pixel DQN: off-policy conv Q-learning from on-device renders (DQN-from-pixels, resident).
+[[test]]
+name = "pixel_dqn_resident"
+required-features = ["wedge"]
+
+# The wedge trainers wired into the `oniro run` config path.
+[[test]]
+name = "wedge_run"
+harness = false
+required-features = ["wedge"]
+
+# The native GPU teardown seam (`release_gpu_devices`). Its own binary: the shutdown is
+# device-wide, so no other test may hold the device while it runs.
+[[test]]
+name = "gpu_teardown"
+required-features = ["wedge"]
+
+# Local resident A/B capture and comparison, with shape and finiteness checks.
+[[test]]
+name = "wedge_ab"
+required-features = ["wedge"]
+
+# Real-time async online-learning SAC: the decoupled actor/learner control-loop demo.
+[[example]]
+name = "realtime_sac"
+required-features = ["gymnasium"]
+
+# These examples use Gymnasium trainers and environments. Require the feature so
+# `--no-default-features` does not try to compile them.
+[[example]]
+name = "tdmpc2_smoke"
+required-features = ["gymnasium"]
+
+[[example]]
+name = "tdmpc2_pixel"
+required-features = ["gymnasium"]
+
+[[example]]
+name = "reinforce_vectorized"
+required-features = ["gymnasium"]
+
+[[example]]
+name = "tdmpc2_vectorized"
+required-features = ["gymnasium"]
+
+[[example]]
+name = "gpu_smoke"
+required-features = ["gpu"]
+
+[lints]
+workspace = true

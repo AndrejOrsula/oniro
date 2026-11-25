@@ -1,0 +1,35 @@
+# CartPole TD-MPC2 (latent model + MPC). Run:
+#   cargo run -p oniro_cli -- run --config examples/tdmpc2.toml
+# `run.steps` counts TD-MPC2 rounds.
+[run]
+slug = "cartpole_tdmpc2"
+steps = 60
+
+[train]
+algo = "tdmpc2"
+env = "cartpole"
+gamma = 0.99                # discount factor
+max_episode_steps = 500     # episode step cap
+
+# TD-MPC2-agent hyper-parameters. Omit this whole section to use the defaults.
+[tdmpc2]
+latent = 50
+hidden = 128
+num_q = 2                   # Q-ensemble size (clipped double-Q)
+horizon = 5                # MPC planning depth; enumeration grows as n_actions^horizon
+train_horizon = 1          # >1 can learn faster but degrades the converged CartPole solve
+learning_rate = 0.0003
+batch_size = 128
+q_ema_tau = 0.99           # EMA rate for the target Q-ensemble
+consistency_coef = 1.0
+reward_coef = 1.0
+continue_coef = 1.0
+value_coef = 1.0
+continue_pos_weight = 5.0
+prefill_episodes = 50      # random-action episodes seeding the replay buffer
+episodes_per_round = 2
+updates_per_round = 20
+explore_start = 0.5        # ε-greedy collection, decayed to explore_end
+explore_end = 0.05
+eval_every = 4
+eval_episodes = 8

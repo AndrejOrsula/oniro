@@ -1,0 +1,11 @@
+[run]
+steps = 1
+seed = 2704
+tier = "cpu"
+
+[train]
+algo = "sac"
+env = "pendulum"
+
+[sac]
+hidden = 16

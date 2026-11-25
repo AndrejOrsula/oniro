@@ -1,0 +1,10 @@
+[run]
+steps = 1
+seed = 2703
+tier = "gpu"
+
+[train]
+algo = "dqn"
+env = "cartpole"
+hidden = 8
+

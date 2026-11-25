@@ -1,0 +1,18 @@
+{
+  "schema_version": 6,
+  "algo": "sac",
+  "env": "pendulum",
+  "seed": 2704,
+  "iterations": 1,
+  "resumed_from": null,
+  "final_metric": 0.0,
+  "checkpoints": [
+    "policy.safetensors"
+  ],
+  "resolved_tier": "cpu",
+  "normalize_obs": false,
+  "normalize_reward": false,
+  "normalize_epsilon": 1e-08,
+  "artifact_manifest_schema": 3,
+  "obs_layout_fingerprint": "sha256:6060cf8bbc233595e302935dcbb9442cffef63616daf16a8ff9d7f2b7b80331f"
+}

@@ -1,0 +1,63 @@
+# CartPole Dreamer. Run with:
+#   cargo run -p oniro_cli -- run --config examples/dreamer.toml
+# `run.steps` counts online Dreamer rounds.
+[run]
+slug = "cartpole_dreamer"
+steps = 40
+
+[train]
+algo = "dreamer"
+env = "cartpole"
+# Dreamer sets its widths, rates and episode counts in the sections below and refuses a non-default
+# shared `hidden`, `learning_rate` or `episodes_per_update`.
+gamma = 0.99
+max_episode_steps = 500
+
+# Dreamer settings (defaults shown for reference); EMA target critic on, other stabilization toggles off by default.
+[dreamer]
+imag_horizon = 5
+imag_root_prefix = 0        # Prefix length in replay steps: 0 uses zero recurrent depth; >0 rebuilds GRU state.
+                            # Experimental; shipped actor/critic rates were tuned for 0.
+imag_batch = 64
+actor_lr = 0.0004
+critic_lr = 0.0004
+lambda = 0.95
+entropy_coef = 0.01
+episodes_per_round = 6
+wm_steps_per_round = 10
+ac_steps_per_round = 12
+pretrain_wm_steps = 150
+eval_every = 4
+eval_episodes_real = 8
+critic_ema_tau = 0.98       # EMA target-critic rate.
+value_bins = 0              # 0 or 1 uses a scalar critic; >=2 enables two-hot values (hurts CartPole).
+adv_return_ema = false      # Use return-EMA advantage scaling instead of z-normalization.
+# Optional CPU-only linear entropy decay; resident tiers reject this ramp:
+# entropy_coef_end = 0.001
+
+# World-model values match defaults. Curriculum uses `[train].max_episode_steps`; REINFORCE config is not exposed.
+[world_model]
+batch_size = 32
+window = 20                 # Training window length (steps).
+warmup = 5                  # Posterior steps before the open-loop overshoot rollout.
+learning_rate = 0.0003
+# Curriculum snapshot count/episodes are used on CPU; resident trainers use random-action prefill.
+snapshot_count = 5
+episodes_per_snapshot = 8
+overshoot_scale = 1.0       # Multi-step overshoot loss weight.
+continue_scale = 1.0        # Continuation (termination) loss weight.
+
+# RSSM architecture and KL settings; observation/action dimensions come from the environment.
+[world_model.rssm]
+hidden = 128                # deterministic GRU state width
+groups = 8                  # latent groups
+classes = 8                 # classes per group
+feature = 128               # feature width feeding the heads
+free_bits = 0.1             # KL free-bits floor (summed over groups)
+kl_balance = 0.8
+kl_scale = 0.2
+# DreamerV3 options below default to off.
+unimix = 0.0                # Uniform-mixture fraction for categorical latents; 0 disables it on both tiers.
+reward_bins = 0             # >=2 selects a symlog two-hot reward head (CPU continuous Dreamer only);
+                            # changing its size breaks checkpoint resume.
+reward_symlog_range = 6.0   # Symlog half-range for two-hot bins; ignored by the scalar head.
