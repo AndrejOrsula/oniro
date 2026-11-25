@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+runs/
+.venv/
+*.so
+# Cargo builds and local resident A/B results (target/wedge_ab/*.json).
+target/
+# Temporary files, editor backups and secrets.
+*.log
+*.tmp
+*.swp
+*~
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+node_modules/

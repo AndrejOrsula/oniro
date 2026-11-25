@@ -1,0 +1,89 @@
+[workspace]
+members = [
+    "crates/oniro_derive",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/AndrejOrsula/oniro"
+
+[workspace.dependencies]
+clap = { version = "4.6", features = ["derive"] }
+oniro_derive = { path = "crates/oniro_derive", version = "0.1.0" }
+pyo3 = { version = "0.30.1", default-features = false, features = ["macros"] }
+serde = { version = "1.0.229", features = ["derive"] }
+# `float_roundtrip` keeps parsed checkpoint statistics and replay values bit-identical. Without
+# it, a resumed run can continue with slightly changed normalization values.
+serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+sha2 = "0.11"
+libc = "0.2"
+tempfile = "3.27"
+thiserror = "2.0"
+toml = "1.2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
+burn = { version = "0.22.1", default-features = false, features = ["std"] }
+
+# Proc-macro toolkit for the `oniro_derive` crate (the `#[param]` / ConfigSchema schema derive).
+quote = "1"
+syn = { version = "3", features = ["full"] }
+
+[workspace.lints.rust]
+rust_2018_idioms = { level = "warn", priority = -1 }
+missing_debug_implementations = "warn"
+trivial_casts = "warn"
+unused_qualifications = "warn"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+# Keep pedantic lints on, with exceptions for deliberate numeric casts, exact float comparisons,
+# and portable by-reference `Device` arguments. Long functions explain each
+# `#[expect(clippy::too_many_lines)]`.
+pedantic = { level = "warn", priority = -1 }
+cast_possible_truncation = "allow"
+cast_precision_loss = "allow"
+float_cmp = "allow"
+trivially_copy_pass_by_ref = "allow"
+
+# Avoid unwraps; use expect only for documented invariants.
+unwrap_used = "warn"
+todo = "warn"
+unimplemented = "warn"
+# Every suppression states why; prefer `#[expect]` so stale ones fail.
+allow_attributes_without_reason = "warn"
+allow_attributes = "warn"
+undocumented_unsafe_blocks = "warn"
+missing_assert_message = "warn"
+# Nursery idioms the workspace holds without exceptions.
+branches_sharing_code = "warn"
+missing_const_for_fn = "warn"
+needless_collect = "warn"
+needless_pass_by_ref_mut = "warn"
+or_fun_call = "warn"
+redundant_clone = "warn"
+too_long_first_doc_paragraph = "warn"
+trait_duplication_in_bounds = "warn"
+use_self = "warn"
+useless_let_if_seq = "warn"
+# Restriction idioms the workspace holds without exceptions.
+assertions_on_result_states = "warn"
+if_then_some_else_none = "warn"
+redundant_type_annotations = "warn"
+unused_result_ok = "warn"
+absolute_paths = "warn"
+
+# Learning tests are slow at opt-level 0 (about 690 s for a continuous-PPO Pendulum seed, versus
+# 80 s in release). Optimize dependencies and workspace tests because Burn arithmetic is instantiated
+# in Oniro's crates. Keep debug assertions and overflow checks; tests pin CPU results.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.wgpu-core]
+debug-assertions = false
+
+[profile.test]
+opt-level = 2

@@ -1,0 +1,22 @@
+[package]
+name = "oniro_derive"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Derive JSON Schemas for Oniro configuration types"
+readme = "../../README.md"
+keywords = ["derive", "json-schema", "config"]
+categories = ["development-tools::procedural-macro-helpers"]
+include = ["/Cargo.toml", "/LICENSE-APACHE", "/LICENSE-MIT", "src/**"]
+
+[lib]
+proc-macro = true
+
+[dependencies]
+quote.workspace = true
+syn.workspace = true
+
+[lints]
+workspace = true

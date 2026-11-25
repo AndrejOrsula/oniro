@@ -1,0 +1,26 @@
+# Keep panic lints strict. Tests use `expect` to explain failures; production code avoids both.
+allow-unwrap-in-tests = false
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+# Preserve fractional digits in measurements and reference data; group integers only.
+unreadable-literal-lint-fractions = false
+# Proper nouns (environments, papers, libraries) that are not code identifiers.
+doc-valid-idents = [
+    "..",
+    "CPython",
+    "CartPole",
+    "CubeCL",
+    "DreamerV2",
+    "DreamerV3",
+    "MessagePack",
+    "MountainCar",
+    "MountainCarContinuous",
+    "NdArray",
+    "PointMass",
+    "ReLU",
+    "SwiftShader",
+]
+# do not rely on unwinding. Clippy reads this file for root and detached crates.
+disallowed-methods = [
+    { path = "std::panic::catch_unwind", reason = "observe a panic at a thread join, or clean up in Drop" },
+]
