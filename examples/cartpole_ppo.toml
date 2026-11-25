@@ -1,0 +1,19 @@
+# CartPole PPO. Train, then evaluate the `run_dir` that training prints:
+#   cargo run --release -p oniro_cli -- run --config examples/cartpole_ppo.toml
+#   cargo run --release -p oniro_cli -- eval --run-dir RUN_DIR --episodes 10
+# `run.steps` counts PPO updates; each update collects `ppo.rollout_steps` steps from every
+# environment. With the default seed 0, the mean return of the 10 greedy episodes reaches 500,
+# the CartPole maximum.
+[run]
+slug = "cartpole_ppo"
+steps = 300
+num_envs = 4
+tier = "cpu"
+
+[train]
+algo = "ppo"
+env = "cartpole"
+
+# Other PPO settings use their defaults.
+[ppo]
+learning_rate = 0.001

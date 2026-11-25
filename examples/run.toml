@@ -1,0 +1,10 @@
+# CartPole REINFORCE. Run:
+#   cargo run -p oniro_cli -- run --config examples/run.toml
+# `run.steps` counts REINFORCE updates. Other settings use their defaults.
+[run]
+slug = "cartpole_reinforce"
+steps = 60
+
+[train]
+algo = "reinforce"
+env = "cartpole"

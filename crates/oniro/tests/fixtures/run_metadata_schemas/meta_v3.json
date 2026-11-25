@@ -1,0 +1,12 @@
+{
+  "schema_version": 3,
+  "algo": "reinforce",
+  "env": "cartpole",
+  "seed": 7,
+  "iterations": 3,
+  "resumed_from": null,
+  "final_metric": 1.5,
+  "checkpoints": [
+    "policy.safetensors"
+  ]
+}

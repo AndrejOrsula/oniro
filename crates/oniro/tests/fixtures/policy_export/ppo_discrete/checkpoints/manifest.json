@@ -1,0 +1,33 @@
+{
+  "evaluation": {
+    "config_sha256": "sha256:20a9114899231f871136bb068216d67bcf9b5f0f72353307cea930c28cb928d6",
+    "max_episode_steps": 500,
+    "schema_version": 2,
+    "seed": 2701
+  },
+  "file_sha256": {
+    "meta.json": "sha256:2afee6a3d8a8bf7cb3b435ee32744290e308319983f7e359f939f9a0aff0c1b2",
+    "policy.safetensors": "sha256:97d7b7ef59861aa77789415abda36bdae46c5c3541c98280f9cbb7bd164c30e0"
+  },
+  "generation": 1,
+  "identity": {
+    "action_kind": "discrete",
+    "architecture_fingerprint": "sha256:f1aeeed7364bee7e07308614ed129c19c13486dbde945c8c15faa8765990db12",
+    "concrete_tier": "cpu",
+    "environment": "cartpole",
+    "family": "ppo",
+    "normalize_epsilon": 1e-8,
+    "normalize_obs": false,
+    "normalize_reward": false,
+    "schema_version": 1
+  },
+  "replay": {
+    "format": "json-v1",
+    "max_bytes": 1073741824
+  },
+  "required_files": [
+    "meta.json",
+    "policy.safetensors"
+  ],
+  "schema_version": 3
+}

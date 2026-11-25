@@ -1,0 +1,33 @@
+{
+  "evaluation": {
+    "config_sha256": "sha256:ba5e6c8c4cea064ac5f6274ebaa18f3c33076903f63ff61ee818c47ffc17970d",
+    "max_episode_steps": 500,
+    "schema_version": 2,
+    "seed": 2702
+  },
+  "file_sha256": {
+    "meta.json": "sha256:bee79933b5e5588dbf1a70763b65d637f620a5714bea83d6c97536e0d9409432",
+    "policy.safetensors": "sha256:c086f1327374cf973afc4e30f3599d875997a1c168b57da221f72881e5eedd71"
+  },
+  "generation": 1,
+  "identity": {
+    "action_kind": "discrete",
+    "architecture_fingerprint": "sha256:e53782cb4438b260d4eef66c8edf30368e6f0700d4a25e61cd4c6befdc349dbf",
+    "concrete_tier": "cpu",
+    "environment": "cartpole",
+    "family": "reinforce",
+    "normalize_epsilon": 1e-8,
+    "normalize_obs": false,
+    "normalize_reward": false,
+    "schema_version": 1
+  },
+  "replay": {
+    "format": "json-v1",
+    "max_bytes": 1073741824
+  },
+  "required_files": [
+    "meta.json",
+    "policy.safetensors"
+  ],
+  "schema_version": 3
+}

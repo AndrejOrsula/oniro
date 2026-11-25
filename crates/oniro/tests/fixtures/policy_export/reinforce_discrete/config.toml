@@ -1,0 +1,10 @@
+[run]
+steps = 1
+seed = 2702
+tier = "cpu"
+
+[train]
+algo = "reinforce"
+env = "cartpole"
+hidden = 8
+

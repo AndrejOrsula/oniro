@@ -1,0 +1,18 @@
+# Pendulum SAC. Train, then evaluate the `run_dir` that training prints:
+#   cargo run --release -p oniro_cli -- run --config examples/pendulum_sac.toml
+#   cargo run --release -p oniro_cli -- eval --run-dir RUN_DIR --episodes 10
+# `run.steps` counts environment steps. SAC acts randomly for `sac.warmup_steps` steps, then makes
+# one gradient update per step. With the default seed 0, the mean return of the 10 greedy episodes
+# is about -158; a random policy scores about -1300.
+[run]
+slug = "pendulum_sac"
+steps = 30000
+tier = "cpu"
+
+[train]
+algo = "sac"
+env = "pendulum"
+
+# Other SAC settings use their defaults.
+[sac]
+reward_scale = 0.1
