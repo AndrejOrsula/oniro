@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/oniro",
+    "crates/oniro_cli",
     "crates/oniro_derive",
 ]
 resolver = "3"
