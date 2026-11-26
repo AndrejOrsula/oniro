@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <!-- Static host has no CSP header. Scripts and styles stay external. WebAssembly needs wasm-unsafe-eval. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>oniro — WebGPU experiment</title>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    <link data-trunk rel="copy-file" href="../oniro_web_ui/demo-kit/theme.js" data-target-path="demo-kit" />
+    <link data-trunk rel="copy-file" href="../oniro_web_ui/demo-kit/tokens.css" data-target-path="demo-kit" />
+    <script src="./demo-kit/theme.js"></script>
+    <link rel="stylesheet" href="./demo-kit/tokens.css" />
+    <link data-trunk rel="rust" href="Cargo.toml" data-wasm-opt="s" />
+    <link data-trunk rel="copy-file" href="../oniro_web_ui/page/page.css" data-target-path="page" />
+    <link data-trunk rel="copy-file" href="../oniro_web_ui/page/loader.js" data-target-path="page" />
+    <link data-trunk rel="copy-file" href="../oniro_web_ui/page/webgl_check.js" data-target-path="page" />
+    <link rel="stylesheet" href="./page/page.css" />
+</head>
+<body>
+    <canvas id="egui_canvas" role="application" aria-label="oniro WebGPU reinforcement learning demo"></canvas>
+    <div id="webgl-warning">
+      <div>
+        <h2>WebGL2 unavailable</h2>
+        <p>Enable hardware acceleration, then reload. Training also needs WebGPU.</p>
+        <p class="hint">Over SSH? Forward the port and open the demo locally.</p>
+      </div>
+    </div>
+    <div id="wasm-panic" role="alert" hidden></div>
+    <script src="./page/webgl_check.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+[package]
+name = "oniro_web_ui"
+version = "0.1.0"
+edition = "2024"
+# Detached workspace: keep its MSRV aligned with the root workspace.
+rust-version = "1.95"
+publish = false
+description = "Shared interface for Oniro browser demos"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+# Shared UI and environment renderer. Each binary supplies a `PlaygroundBackend`; keeping `oniro`
+# out leaves the compile-time training-device choice in the binary.
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts"] }
+# Enable `monochrome_emoji_fonts`, moved out of egui 0.37 `default_fonts`. The page uses `✔` and `⚠`;
+# bundled faces keep them consistent across browsers.
+egui = { version = "0.37", default-features = false, features = ["monochrome_emoji_fonts"] }
+# The env renderer (`gymnasium::envs::scene_from_obs`): backend-free geometry, wasm-clean. Both
+# binaries already enable this crate's `envs` feature through `oniro`, so Cargo builds one instance.
+gymnasium = { version = "0.1.0", default-features = false, features = ["envs"] }
+
+# Native tests need a platform backend because production builds target wasm. Enable `x11` for the
+# query-string tests; wasm release builds do not include dev-dependencies.
+[dev-dependencies]
+eframe = { version = "0.37", default-features = false, features = ["x11"] }
+
+# Detached workspace, like the two browser binaries that use it; it is not a parent workspace member.
+[workspace]
+resolver = "3"
+
+[lints.rust]
+rust_2018_idioms = { level = "warn", priority = -1 }
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+trivial_casts = "warn"
+unused_qualifications = "warn"
+
+[lints.clippy]
+unwrap_used = "warn"
+pedantic = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "warn"
+missing_assert_message = "warn"
+allow_attributes_without_reason = "warn"
+allow_attributes = "warn"
+# Nursery idioms the workspace holds without exceptions.
+branches_sharing_code = "warn"
+missing_const_for_fn = "warn"
+needless_collect = "warn"
+needless_pass_by_ref_mut = "warn"
+or_fun_call = "warn"
+redundant_clone = "warn"
+too_long_first_doc_paragraph = "warn"
+trait_duplication_in_bounds = "warn"
+use_self = "warn"
+useless_let_if_seq = "warn"
+# Restriction idioms the workspace holds without exceptions.
+assertions_on_result_states = "warn"
+if_then_some_else_none = "warn"
+redundant_type_annotations = "warn"
+unused_result_ok = "warn"
+absolute_paths = "warn"
+
+expect_used = "warn"
+panic = "warn"
+panic_in_result_fn = "warn"
+todo = "warn"
+unimplemented = "warn"
+exit = "warn"
+string_slice = "warn"

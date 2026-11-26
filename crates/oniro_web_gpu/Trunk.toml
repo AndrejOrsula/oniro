@@ -1,0 +1,10 @@
+[build]
+public_url = "./"
+# Load the WebAssembly through the external page/loader.js (oniro_web_ui/page/, copied by
+# index.html) instead of Trunk's inline module script, so the page's Content-Security-Policy
+# refuses every inline script. Trunk fills in the build's hashed file names.
+pattern_script = '<script type="module" src="{base}page/loader.js" data-oniro-js="{base}{js}" data-oniro-wasm="{base}{wasm}"></script>'
+
+[tools]
+wasm_bindgen = "0.2.130"
+wasm_opt = "version_133"

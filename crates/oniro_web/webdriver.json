@@ -1,0 +1,8 @@
+{
+  "pageLoadStrategy": "none",
+  "timeouts": {
+    "implicit": 0,
+    "pageLoad": 180000,
+    "script": 180000
+  }
+}
