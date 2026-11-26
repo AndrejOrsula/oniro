@@ -1,0 +1,96 @@
+[package]
+name = "oniro_tuning"
+version = "0.1.0"
+edition = "2024"
+# Detached workspace: keep its MSRV aligned with the root workspace.
+rust-version = "1.95"
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/AndrejOrsula/oniro"
+publish = false
+description = "Tune Oniro hyperparameters with atune"
+
+[[bin]]
+name = "oniro-tune"
+path = "src/bin/oniro-tune.rs"
+
+[features]
+default = []
+# Persist studies in SQLite (`--storage study.db`) besides the journal format (`study.atj`).
+# Forwards atune's bundled-rusqlite backend, which needs a C compiler at build time.
+sqlite = ["atune/sqlite"]
+# Tune GPU-resident runs (`[run] tier = "gpu"`). The wedge enables `oniro/gpu`, so CPU-tier
+# updates also use the GPU backend. Runs record their backend and require a matching build.
+wedge = ["oniro/wedge"]
+
+[dependencies]
+# Training, evaluation, and `RunConfig`; default features provide the Gymnasium CPU trainers.
+oniro = { path = "../oniro" }
+atune = { version = "0.2.0", default-features = false, features = ["system", "pb2"] }
+clap = { version = "4.6", features = ["derive"] }
+# Ctrl-C becomes cooperative cancellation: running trials stop at their next iteration, the
+# journal stays consistent, and `oniro-tune resume` continues the study.
+ctrlc = { version = "3.5", features = ["termination"] }
+serde = { version = "1.0.229", features = ["derive"] }
+# `float_roundtrip`, as in the root workspace: reports and worker replies carry objective values
+# that must parse back bit-identically.
+serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+sha2 = "0.11.1"
+thiserror = "2.0"
+# Same major as Oniro's `RunConfig` serde surface, so a materialized table round-trips through
+# `RunConfig` without a second TOML implementation.
+toml = "1.2"
+tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
+
+[target.'cfg(unix)'.dependencies]
+# Safe process-group signalling: a timed-out or cancelled worker is killed with everything it
+# spawned, so no orphan keeps the reply pipe (or a CPU) busy.
+rustix = { version = "1.1.6", default-features = false, features = ["process", "std"] }
+
+[dev-dependencies]
+tempfile = "3.27"
+
+[workspace]
+resolver = "3"
+
+# Match root profiles: optimize Burn and Gymnasium because trials train here or in a worker; keep
+# debug assertions in this crate.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.test]
+opt-level = 2
+
+[lints.rust]
+rust_2018_idioms = { level = "warn", priority = -1 }
+trivial_casts = "warn"
+unused_qualifications = "warn"
+unsafe_code = "forbid"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+unwrap_used = "warn"
+pedantic = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "warn"
+missing_assert_message = "warn"
+allow_attributes_without_reason = "warn"
+allow_attributes = "warn"
+# Nursery idioms the workspace holds without exceptions.
+branches_sharing_code = "warn"
+missing_const_for_fn = "warn"
+needless_collect = "warn"
+needless_pass_by_ref_mut = "warn"
+or_fun_call = "warn"
+redundant_clone = "warn"
+too_long_first_doc_paragraph = "warn"
+trait_duplication_in_bounds = "warn"
+use_self = "warn"
+useless_let_if_seq = "warn"
+# Restriction idioms the workspace holds without exceptions.
+assertions_on_result_states = "warn"
+if_then_some_else_none = "warn"
+redundant_type_annotations = "warn"
+unused_result_ok = "warn"
+absolute_paths = "warn"
+todo = "warn"
+unimplemented = "warn"

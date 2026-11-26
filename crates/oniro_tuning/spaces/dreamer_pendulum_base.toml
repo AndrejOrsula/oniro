@@ -1,0 +1,45 @@
+# Tuning base for the continuous world model.
+# These sections set the recipe of Oniro's continuous Dreamer Pendulum solve test
+# (`dreamer_continuous_pendulum_solves`): 200 rounds and 8 environments. `oniro-tune` sets
+# `run.seed`.
+
+[run]
+steps = 200
+tier = "cpu"
+num_envs = 8
+
+[train]
+algo = "dreamer"
+env = "pendulum"
+gamma = 0.99
+max_episode_steps = 200
+
+[dreamer]
+episodes_per_round = 8
+pretrain_wm_steps = 200
+wm_steps_per_round = 30
+ac_steps_per_round = 20
+imag_batch = 32
+imag_horizon = 15
+lambda = 0.95
+actor_lr = 4e-4
+critic_lr = 4e-4
+entropy_coef = 1e-2
+critic_ema_tau = 0.98
+eval_every = 5
+eval_episodes_real = 4
+value_bins = 41
+value_symlog_range = 8.0
+adv_return_ema = true
+return_ema_decay = 0.99
+pathwise = true
+imagine_hard_latent = true
+
+[world_model]
+snapshot_count = 2
+episodes_per_snapshot = 8
+
+[world_model.rssm]
+unimix = 0.01
+reward_bins = 41
+reward_symlog_range = 6.0

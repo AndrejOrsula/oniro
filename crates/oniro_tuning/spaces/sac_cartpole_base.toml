@@ -1,0 +1,17 @@
+# Cheap SAC-CartPole base for `sac_cartpole.toml`: half-width networks, 500 warmup steps
+# (the one-environment learn floor), and reduced replay. `run.steps` sets trial length.
+
+[run]
+steps = 3000
+tier = "cpu"
+
+[train]
+algo = "sac"
+env = "cartpole"
+
+[sac]
+hidden = 64
+warmup_steps = 500
+batch_size = 256
+replay_cap = 20000
+eval_every = 1000

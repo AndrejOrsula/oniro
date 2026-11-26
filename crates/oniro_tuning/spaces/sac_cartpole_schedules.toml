@@ -1,0 +1,20 @@
+# SAC actor and critic learning-rate schedule search, paired with
+# `sac_cartpole.toml` and `sac_cartpole_base.toml`.
+#
+#   oniro-tune tune --space spaces/sac_cartpole_schedules.toml \
+#     --base spaces/sac_cartpole_base.toml --out tuning/sac-cartpole-schedules --trials 48
+#
+# `sac.learning_rate` is the schedule's starting value. The schedule spans the full run or resumed
+# segment chain, starting at iteration one; SAC's learning threshold therefore uses part of it.
+# `constant` ignores the final ratio. Schedules require the CPU learner tier, pinned by the base.
+
+[space]
+"train.algo" = "choice(sac)"
+"train.env"  = "choice(cartpole)"
+
+"sac.learning_rate" = "loguniform(1e-4, 1e-3)"
+"sac.tau"           = "loguniform(1e-3, 2e-2)"
+
+"sac.lr_shape"       = "choice(constant, linear, cosine)"
+"sac.lr_final_ratio" = "uniform(0.0, 1.0)"
+"sac.lr_warmup"      = "uniform(0.0, 0.1)"
