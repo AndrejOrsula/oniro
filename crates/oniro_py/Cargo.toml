@@ -1,0 +1,33 @@
+[package]
+name = "oniro_py"
+description = "Python extension for Oniro"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+# Released as the Python `oniro` package, not on crates.io.
+publish = false
+
+# The installed extension is `oniro._oniro`, re-exported by the Python `oniro` package. Its name
+# must match `#[pymodule] fn _oniro` so PyO3 exports `PyInit__oniro`. Maturin installs the `cdylib`;
+# the `rlib` lets `tests/python_exports.rs` link the module from Rust and has a distinct filename.
+[lib]
+name = "_oniro"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Gymnasium is required by the exported bindings (`algos`, `envs`, `schemas`, `can_run`). This
+# dependency enables it in workspace builds, so the minimal-core check targets `-p oniro` alone
+# (see `scripts/ci.sh`).
+oniro_core = { package = "oniro", path = "../oniro", version = "0.1.0" }
+pyo3.workspace = true
+serde_json.workspace = true
+
+# `auto-initialize` lets the Rust tests start an embedded interpreter. Maturin marks its builds as
+# extension modules through `PYO3_BUILD_EXTENSION_MODULE`, so PyO3 needs no feature for that.
+[features]
+auto-initialize = ["pyo3/auto-initialize"]
+
+[lints]
+workspace = true

@@ -3,6 +3,7 @@ members = [
     "crates/oniro",
     "crates/oniro_cli",
     "crates/oniro_derive",
+    "crates/oniro_py",
 ]
 resolver = "3"
 

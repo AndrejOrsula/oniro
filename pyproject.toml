@@ -1,0 +1,40 @@
+[build-system]
+requires = ["maturin>=1.9.4,<2"]
+build-backend = "maturin"
+
+# The only Python project; `tests/test_package_metadata.py` checks its archives.
+[project]
+name = "oniro"
+description = "Train and evaluate Oniro reinforcement-learning agents from Python"
+readme = "crates/oniro_py/README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0 OR MIT"
+license-files = ["LICENSE-APACHE", "LICENSE-MIT"]
+authors = [{ name = "Andrej Orsula" }]
+dependencies = ["pydantic>=2"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dynamic = ["version"]
+
+[project.urls]
+Repository = "https://github.com/AndrejOrsula/oniro"
+
+[tool.maturin]
+manifest-path = "crates/oniro_py/Cargo.toml"
+# Match PyO3's PyInit__oniro symbol.
+module-name = "oniro._oniro"
+# The wheel ships `py.typed` and `_oniro.pyi` from here.
+python-source = "crates/oniro_py/python"
+# Keep release archives free of build caches and prior archives.
+exclude = [
+    { path = "**/oniro-*.tar.gz", format = "sdist" },
+    "**/__pycache__/**",
+    "**/.pytest_cache/**",
+    "**/*.pyc",
+    "**/*.pyo",
+]
