@@ -1,0 +1,4 @@
+[target.wasm32-unknown-unknown]
+rustflags = ["--cfg=web_sys_unstable_apis"]
+# The runner executes WebAssembly tests. The model-link test uses Chrome; the others use Node.
+runner = "wasm-bindgen-test-runner"

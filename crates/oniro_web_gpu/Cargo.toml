@@ -1,0 +1,90 @@
+[package]
+name = "oniro_web_gpu"
+version = "0.1.0"
+edition = "2024"
+# Detached workspace: keep its MSRV aligned with the root workspace.
+rust-version = "1.95"
+publish = false
+description = "Train GPU-resident reinforcement-learning agents in the browser with WebGPU"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# `wedge` selects autodiff Wgpu and enables GPU-resident trainers. The browser stepper
+# `train_reinforce_resident_browser` reads GPU values asynchronously because sync reads panic on wasm.
+# Flex and Wgpu are compile-time training choices, so this binary stays separate from CPU `oniro_web`.
+oniro = { path = "../oniro", features = ["wedge"] }
+# The shared browser-playground UI (PlaygroundApp + PlaygroundBackend trait). This crate supplies the
+# WebGPU-resident backend (`backend::GpuBackend`); the UI, config row, and renderer (including the
+# swarm overlay) live in oniro_web_ui, shared with the CPU binary.
+oniro_web_ui = { path = "../oniro_web_ui" }
+# The env renderer (`gymnasium::envs::scene_from_obs`) lives behind the `envs` feature. `oniro`
+# already enables it through `wedge`, so Cargo builds one instance. It is wasm-clean. The shared UI
+# uses it to turn each resident lane's observation into a faint scene.
+gymnasium = { version = "0.1.0", default-features = false, features = ["envs"] }
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts"] }
+log = "0.4"
+
+# `src/backend/gpu_backend.rs` tests are wasm-only because eframe has no native platform backend. Run
+# them in a browser to check injected WebGPU setup/loss and the shipped `panic=abort` boundary.
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+wasm-bindgen-test = "0.3"
+js-sys = "0.3"
+# The DOM `tests/demo_kit.rs` drives to check the demo kit's scheme in a page and in a frame.
+web-sys = { version = "0.3", features = ["CssStyleDeclaration", "Event", "EventTarget", "History", "HtmlElement", "HtmlHeadElement", "HtmlIFrameElement", "Node", "Storage"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+futures-util = "0.3"
+web-sys = { version = "0.3", features = ["Document", "Window", "Element", "HtmlCanvasElement", "Location", "console"] }
+console_error_panic_hook = "0.1"
+
+[workspace]
+resolver = "3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+# One codegen unit makes the shipped wasm bundle smaller.
+codegen-units = 1
+
+[lints.rust]
+rust_2018_idioms = { level = "warn", priority = -1 }
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+trivial_casts = "warn"
+unused_qualifications = "warn"
+
+[lints.clippy]
+unwrap_used = "warn"
+pedantic = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "warn"
+missing_assert_message = "warn"
+allow_attributes_without_reason = "warn"
+allow_attributes = "warn"
+# Nursery idioms the workspace holds without exceptions.
+branches_sharing_code = "warn"
+missing_const_for_fn = "warn"
+needless_collect = "warn"
+needless_pass_by_ref_mut = "warn"
+or_fun_call = "warn"
+redundant_clone = "warn"
+too_long_first_doc_paragraph = "warn"
+trait_duplication_in_bounds = "warn"
+use_self = "warn"
+useless_let_if_seq = "warn"
+# Restriction idioms the workspace holds without exceptions.
+assertions_on_result_states = "warn"
+if_then_some_else_none = "warn"
+redundant_type_annotations = "warn"
+unused_result_ok = "warn"
+absolute_paths = "warn"
+
+panic_in_result_fn = "warn"
+todo = "warn"
+unimplemented = "warn"
+unreachable = "warn"
+exit = "warn"
+string_slice = "warn"
