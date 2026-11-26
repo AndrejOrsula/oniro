@@ -1,0 +1,17 @@
+# SAC on CartPole search space, paired with `sac_cartpole_base.toml`.
+#
+#   oniro-tune tune --space spaces/sac_cartpole.toml --base spaces/sac_cartpole_base.toml \
+#     --out tuning/sac-cartpole --trials 24
+#
+# `sac.hidden` is omitted because it fixes checkpoint shape. Tune width only without PBT:
+# PBT forks freeze numeric shape keys (`hidden`, `latent`, ...) and cannot change network shape.
+# SAC starts learning after `max(warmup_steps, batch_size) / num_envs` iterations. For segmented
+# ASHA or PBT trials, set the stride at or above this floor; otherwise the first rung is untrained.
+# The default `--learn-floor auto` rejects shorter segments before training.
+
+[space]
+"train.algo" = "choice(sac)"
+"train.env"  = "choice(cartpole)"
+
+"sac.learning_rate" = "loguniform(1e-4, 1e-3)"
+"sac.tau"           = "loguniform(1e-3, 2e-2)"

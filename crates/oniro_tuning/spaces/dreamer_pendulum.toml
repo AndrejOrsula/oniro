@@ -1,0 +1,28 @@
+# Continuous Dreamer Pendulum search space, paired with
+# `dreamer_pendulum_base.toml`.
+#
+#   oniro-tune tune --space spaces/dreamer_pendulum.toml \
+#     --base spaces/dreamer_pendulum_base.toml --out tuning/pendulum --trials 48 \
+#     --sampler tpe --scheduler asha --rung-steps 25 --asha-eta 3 --tune-seeds 1 \
+#     --objective curve-mean --curve-window 4 --test-seeds 3 --top-k 3 \
+#     --gate-best -250 --gate-last -300 --gate-seeds 0,1,2 --stop-on-gate --time-budget 172800
+#
+# Each `real_returns` curve must reach a best return above -250 and finish above -300. Seed 0
+# checks the solve behavior; seeds 1 and 2 check transfer across seeds. Exit code 4 means
+# the recommended trial missed either threshold.
+# The base fixes network shapes (`world_model.rssm.hidden`, `value_bins`), `pathwise`,
+# `imagine_hard_latent`, and both two-hot heads.
+
+[space]
+"train.algo" = "choice(dreamer)"
+"train.env"  = "choice(pendulum)"
+
+"dreamer.actor_lr"         = "loguniform(1e-4, 1e-3)"
+"dreamer.critic_lr"        = "loguniform(1e-4, 1e-3)"
+"dreamer.entropy_coef"     = "loguniform(1e-3, 3e-2)"
+"dreamer.lambda"           = "uniform(0.9, 0.98)"
+"dreamer.critic_ema_tau"   = "uniform(0.95, 0.995)"
+"dreamer.return_ema_decay" = "uniform(0.95, 0.995)"
+"dreamer.actor_grad_clip"  = "loguniform(1.0, 100.0)"
+"world_model.learning_rate" = "loguniform(1e-4, 1e-3)"
+"world_model.rssm.unimix"  = "uniform(0.0, 0.05)"

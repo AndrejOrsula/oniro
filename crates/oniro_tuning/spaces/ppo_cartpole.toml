@@ -1,0 +1,16 @@
+# PPO on CartPole search space for `oniro-tune`.
+# Keys are dotted `oniro::RunConfig` paths; `oniro default-config` lists those set by default.
+# `check` and `tune` validate every key against Oniro's config before running. `choice(value)`
+# fixes a setting to one value without adding a tuned dimension.
+#
+#   oniro-tune tune --space spaces/ppo_cartpole.toml --out tuning/ppo-cartpole --trials 32
+
+[space]
+"train.algo" = "choice(ppo)"
+"train.env"  = "choice(cartpole)"
+
+"ppo.learning_rate" = "loguniform(1e-5, 1e-2)"
+"ppo.clip"          = "uniform(0.1, 0.3)"
+"ppo.entropy_coef"  = "uniform(0.0, 0.02)"
+"ppo.gae_lambda"    = "uniform(0.9, 0.99)"
+"ppo.epochs"        = "int(1, 20)"

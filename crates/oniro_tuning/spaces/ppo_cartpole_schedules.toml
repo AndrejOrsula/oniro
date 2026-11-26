@@ -1,0 +1,28 @@
+# PPO schedule search, paired with the setpoint search in
+# `ppo_cartpole.toml`. Compare TPE over
+# schedule families with TPE over setpoints using the same number of training transitions.
+#
+# Learning-rate and entropy schedules start at `ppo.learning_rate` and `ppo.entropy_coef`. They
+# span the full run, or the total resumed segment chain (`run.schedule_steps`), so ASHA rungs use
+# the same schedule. `constant` ignores the final ratio. Schedules require the CPU learner tier;
+# GPU-resident runs refuse them.
+#
+#   oniro-tune tune --space spaces/ppo_cartpole_schedules.toml --out tuning/ppo-cartpole-schedules \
+#     --trials 64
+
+[space]
+"train.algo" = "choice(ppo)"
+"train.env"  = "choice(cartpole)"
+"run.tier"   = "choice(cpu)"
+
+"ppo.learning_rate" = "loguniform(1e-5, 1e-2)"
+"ppo.clip"          = "uniform(0.1, 0.3)"
+"ppo.entropy_coef"  = "uniform(0.0, 0.02)"
+"ppo.gae_lambda"    = "uniform(0.9, 0.99)"
+"ppo.epochs"        = "int(1, 20)"
+
+"ppo.lr_shape"            = "choice(constant, linear, cosine)"
+"ppo.lr_final_ratio"      = "uniform(0.0, 1.0)"
+"ppo.lr_warmup"           = "uniform(0.0, 0.1)"
+"ppo.entropy_shape"       = "choice(constant, linear, cosine)"
+"ppo.entropy_final_ratio" = "uniform(0.0, 1.0)"
