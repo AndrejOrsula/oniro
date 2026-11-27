@@ -1,0 +1,67 @@
+name: Set up Oniro
+description: Install the pinned Rust toolchain and optional hosted CI tools, then check the lockfiles.
+inputs:
+  wasm:
+    description: Install the wasm32-unknown-unknown target.
+    required: false
+    default: "false"
+  policy-tools:
+    description: Install the pinned nightly rustfmt, cargo-deny and cargo-machete.
+    required: false
+    default: "false"
+  python:
+    description: Set up the workflow-pinned Python interpreter for native builds.
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - name: Install stable Rust
+      uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+      with:
+        toolchain: ${{ env.MSRV }}
+        components: clippy, rustfmt
+
+    - name: Install pinned nightly rustfmt
+      if: ${{ inputs['policy-tools'] == 'true' }}
+      shell: bash
+      working-directory: oniro
+      env:
+        RUSTFMT_NIGHTLY: ${{ env.RUSTFMT_NIGHTLY }}
+      run: rustup toolchain install "$RUSTFMT_NIGHTLY" --profile minimal --component rustfmt
+
+    # install-action downloads release binaries and checks them against its recorded hashes.
+    - name: Install pinned cargo-deny and cargo-machete
+      if: ${{ inputs['policy-tools'] == 'true' }}
+      uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+      with:
+        tool: cargo-deny@0.22.1,cargo-machete@0.10.1
+        fallback: none
+
+    - name: Set up Python
+      if: ${{ inputs.python == 'true' }}
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Export Python build environment
+      if: ${{ inputs.python == 'true' }}
+      shell: bash
+      working-directory: oniro
+      run: |
+        set -euo pipefail
+        printf 'PYO3_PYTHON=%s/bin/python\n' "${pythonLocation:?missing setup-python location}" >> "$GITHUB_ENV"
+        printf 'LIBRARY_PATH=%s/lib%s\n' "$pythonLocation" "${LIBRARY_PATH:+:$LIBRARY_PATH}" >> "$GITHUB_ENV"
+
+    - name: Install WebAssembly target
+      if: ${{ inputs.wasm == 'true' }}
+      shell: bash
+      working-directory: oniro
+      env:
+        MSRV: ${{ env.MSRV }}
+      run: rustup target add wasm32-unknown-unknown --toolchain "$MSRV"
+
+    - name: Check the lockfiles
+      shell: bash
+      working-directory: oniro
+      run: scripts/check_workspace.sh

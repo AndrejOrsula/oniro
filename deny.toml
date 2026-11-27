@@ -1,0 +1,72 @@
+# Apply one policy to the root and detached Cargo workspaces. List native release and browser
+# targets so host-only checks include target-specific dependencies.
+[graph]
+targets = [
+    { triple = "aarch64-apple-darwin" },
+    { triple = "aarch64-unknown-linux-gnu" },
+    { triple = "wasm32-unknown-unknown" },
+    { triple = "x86_64-apple-darwin" },
+    { triple = "x86_64-pc-windows-msvc" },
+    { triple = "x86_64-unknown-linux-gnu" },
+    { triple = "x86_64-unknown-linux-musl" },
+]
+
+[advisories]
+unmaintained = "all"
+# Check every crate for unsound advisories; cargo-deny otherwise checks workspace crates only.
+unsound = "all"
+yanked = "deny"
+unused-ignored-advisory = "allow"
+ignore = [
+    # Compile-time proc macro reached through burn-dispatch and cubecl-core. No maintained
+    # compatible release exists.
+    { id = "RUSTSEC-2024-0436", reason = "unmaintained compile-time proc macro via burn-dispatch and cubecl-core; upstream Burn owns migration" },
+    # chrono is reached only through burn-std's cubecl-environment, turso and turso_core; the
+    # advisory names no vulnerability and no maintained release exists. Oniro uses no chrono API;
+    # upstream Burn owns migration.
+    { id = "RUSTSEC-2026-0543", reason = "unmaintained, no vulnerability; reached only via burn-std's cubecl-environment and turso; upstream Burn owns migration" },
+]
+
+[licenses]
+confidence-threshold = 0.925
+unused-allowed-license = "allow"
+unused-license-exception = "allow"
+allow = [
+    "Apache-2.0 WITH LLVM-exception",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "MPL-2.0",
+    "OFL-1.1",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "Ubuntu-font-1.0",
+    "Zlib",
+]
+exceptions = [
+    # Optional Burn/CubeCL backend graph.
+    { allow = ["CDLA-Permissive-2.0"], crate = "webpki-roots" },
+]
+
+[licenses.private]
+ignore = true
+
+[bans]
+# Burn/CubeCL and wasm entropy resolve several versions by design, so cargo-deny does not check
+# duplicate versions.
+multiple-versions = "allow"
+wildcards = "deny"
+# Detached browser packages are unpublished and may omit a registry version on their local `oniro`
+# path. Publishable workspace dependencies use version 0.1.0.
+allow-wildcard-paths = true
+deny = []
+skip = []
+skip-tree = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

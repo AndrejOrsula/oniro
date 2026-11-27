@@ -1,0 +1,9 @@
+version: 2
+# Cargo lockfiles are updated by hand; see "Lockfiles" in docs/release_checklist.md.
+updates:
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/.github/actions/setup-oniro"
+    schedule:
+      interval: "weekly"
