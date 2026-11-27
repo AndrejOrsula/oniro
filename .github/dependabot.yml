@@ -1,0 +1,14 @@
+version: 2
+# Cargo lockfiles are updated by hand; see "Lockfiles" in docs/release_checklist.md.
+updates:
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/"
+      - "/.github/actions/setup-oniro"
+    schedule:
+      interval: "weekly"
+    ignore:
+      # Patch releases appear almost daily and mostly refresh the tools' default versions; the
+      # workflow pins the versions it installs. Update this pin by hand with those versions.
+      - dependency-name: "taiki-e/install-action"
+        update-types: ["version-update:semver-patch"]

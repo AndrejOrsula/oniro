@@ -1,0 +1,284 @@
+name: Rust
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: oniro
+
+env:
+  MSRV: '1.95.0'
+  RUSTFMT_NIGHTLY: nightly-2026-11-24
+  PYTHON_VERSION: '3.15.2'
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
+  CARGO_TERM_COLOR: always
+
+# Each job runs `scripts/ci.sh <job>`, which docs/release_checklist.md also uses. The weekly
+# schedule runs only the dependency policy and the model-based learning checks. A published
+# release runs the checks on its tag, then publishes the crates. Jobs run only in a public
+# repository, so a private copy spends no Actions minutes.
+jobs:
+
+  native_policy:
+    name: Workspace checks
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout Oniro
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: oniro
+          persist-credentials: false
+      - name: Set up Oniro
+        uses: ./oniro/.github/actions/setup-oniro
+        with:
+          policy-tools: 'true'
+      - name: Dependency policy, formatting and whitespace
+        run: scripts/ci.sh policy
+
+  native_tests:
+    name: Rust tests
+    if: github.event.repository.visibility == 'public' && github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout Oniro
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: oniro
+          persist-credentials: false
+      - name: Set up Oniro
+        uses: ./oniro/.github/actions/setup-oniro
+        with:
+          python: 'true'
+      - name: Tests, doctests and examples
+        run: scripts/ci.sh tests
+
+  native_clippy:
+    name: Clippy and rustdoc
+    if: github.event.repository.visibility == 'public' && github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - name: Checkout Oniro
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: oniro
+          persist-credentials: false
+      - name: Set up Oniro
+        uses: ./oniro/.github/actions/setup-oniro
+      - name: Clippy and rustdoc across features
+        run: scripts/ci.sh clippy
+
+  native_python:
+    name: Python bindings
+    if: github.event.repository.visibility == 'public' && github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout Oniro
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: oniro
+          persist-credentials: false
+      - name: Set up Oniro
+        uses: ./oniro/.github/actions/setup-oniro
+        with:
+          python: 'true'
+      - name: Install Python test dependencies
+        run: python -m pip install maturin==1.16.0 pytest==9.2.0 pydantic==2.14.4
+      - name: Bindings, package tests and release wheel
+        run: scripts/ci.sh python
+
+  browser_crates:
+    name: Browser (${{ matrix.crate }})
+    if: github.event.repository.visibility == 'public' && github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [oniro_web, oniro_web_gpu]
+    steps:
+      - name: Checkout Oniro
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: oniro
+          persist-credentials: false
+      - name: Set up Oniro
+        uses: ./oniro/.github/actions/setup-oniro
+        with:
+          wasm: 'true'
+      - name: Install pinned Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.13.1"
+          package-manager-cache: false
+      - name: Install pinned wasm-bindgen and Trunk
+        env:
+          WASM_BINDGEN_VERSION: '0.2.130'
+          TRUNK_VERSION: '0.22.2'
+        run: |
+          set -euo pipefail
+          tools="$(mktemp -d "$RUNNER_TEMP/oniro-tools.XXXXXX")"
+          mkdir "${tools}/bin"
+          fetch() {
+            curl --fail --silent --show-error --location --retry 2 --output "$1" "$2"
+            printf '%s  %s\n' "$3" "$1" | sha256sum --check --status
+          }
+          bindgen="wasm-bindgen-${WASM_BINDGEN_VERSION}-x86_64-unknown-linux-musl"
+          fetch "${tools}/wasm-bindgen.tar.gz" \
+            "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/${WASM_BINDGEN_VERSION}/${bindgen}.tar.gz" \
+            9687f3bb551b9f66f37ed32a40d7913a00f7962db653054e56857bc306c3227f
+          tar --extract --gzip --file "${tools}/wasm-bindgen.tar.gz" --directory "${tools}/bin" \
+            --strip-components=1 --no-same-owner --no-same-permissions \
+            "${bindgen}/wasm-bindgen" "${bindgen}/wasm-bindgen-test-runner"
+          fetch "${tools}/trunk.tar.gz" \
+            "https://github.com/trunk-rs/trunk/releases/download/v${TRUNK_VERSION}/trunk-x86_64-unknown-linux-musl.tar.gz" \
+            4a90216d93c553f3d8b7401fce0dee588e0fb1eb1c6a379ebac81fabe820f25b
+          tar --extract --gzip --file "${tools}/trunk.tar.gz" --directory "${tools}/bin" \
+            --no-same-owner --no-same-permissions trunk
+          test "$("${tools}/bin/wasm-bindgen" --version)" = "wasm-bindgen ${WASM_BINDGEN_VERSION}"
+          test "$("${tools}/bin/wasm-bindgen-test-runner" --version)" = "wasm-bindgen-test-runner ${WASM_BINDGEN_VERSION}"
+          test "$("${tools}/bin/trunk" --version)" = "trunk ${TRUNK_VERSION}"
+          echo "${tools}/bin" >> "$GITHUB_PATH"
+      - name: Install pinned Chrome and ChromeDriver
+        id: chrome
+        uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4
+        with:
+          chrome-version: "158.0.8127.88"
+          install-chromedriver: true
+          install-dependencies: true
+      - name: Verify headless Chrome driver
+        env:
+          CHROME: ${{ steps.chrome.outputs.chrome-path }}
+          CHROME_VERSION: ${{ steps.chrome.outputs.chrome-version }}
+          CHROMEDRIVER: ${{ steps.chrome.outputs.chromedriver-path }}
+          CHROMEDRIVER_VERSION: ${{ steps.chrome.outputs.chromedriver-version }}
+        run: |
+          set -euo pipefail
+          expected_version=158.0.8127.88
+          test -x "$CHROME"
+          test -x "$CHROMEDRIVER"
+          if [[ "$CHROME_VERSION" != "$expected_version" || "$CHROMEDRIVER_VERSION" != "$expected_version" ]]; then
+            echo "::error::Chrome and ChromeDriver action outputs must both be $expected_version."
+            exit 1
+          fi
+          chrome_actual="$("$CHROME" --version | grep -Eo '[0-9]+(\.[0-9]+){3}' | head -n 1)"
+          driver_actual="$("$CHROMEDRIVER" --version | grep -Eo '[0-9]+(\.[0-9]+){3}' | head -n 1)"
+          if [[ "$chrome_actual" != "$expected_version" || "$driver_actual" != "$expected_version" ]]; then
+            echo "::error::Chrome reports $chrome_actual and ChromeDriver reports $driver_actual; expected $expected_version."
+            exit 1
+          fi
+          echo "Chrome $chrome_actual; ChromeDriver $driver_actual"
+          echo "CHROMEDRIVER=$CHROMEDRIVER" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          capabilities = json.loads(Path("crates/oniro_web/webdriver.json").read_text())
+          capabilities.setdefault("goog:chromeOptions", {})["binary"] = os.environ["CHROME"]
+          output = Path(os.environ["RUNNER_TEMP"]) / "oniro-webdriver.json"
+          output.write_text(json.dumps(capabilities))
+          with open(os.environ["GITHUB_ENV"], "a") as environment:
+              environment.write(f"WASM_BINDGEN_TEST_WEBDRIVER_JSON={output}\n")
+          PY
+      - name: Browser checks
+        run: scripts/ci.sh "${{ matrix.crate }}"
+
+  browser_web_ui:
+    name: Browser UI
+    if: github.event.repository.visibility == 'public' && github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout Oniro
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: oniro
+          persist-credentials: false
+      - name: Set up Oniro
+        uses: ./oniro/.github/actions/setup-oniro
+        with:
+          wasm: 'true'
+      - name: Browser UI checks
+        run: scripts/ci.sh oniro_web_ui
+
+  tuning_crate:
+    name: Tuning
+    if: github.event.repository.visibility == 'public' && github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout Oniro
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: oniro
+          persist-credentials: false
+      - name: Set up Oniro
+        uses: ./oniro/.github/actions/setup-oniro
+      - name: Tuning checks
+        run: scripts/ci.sh tuning
+
+  model_based_solves:
+    name: Model-based learning checks
+    if: >-
+      github.event.repository.visibility == 'public' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout Oniro
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: oniro
+          persist-credentials: false
+      - name: Set up Oniro
+        uses: ./oniro/.github/actions/setup-oniro
+      - name: Learning checks
+        run: scripts/ci.sh model_based
+
+  publish:
+    name: Publish to crates.io
+    if: github.event.repository.visibility == 'public' && github.event_name == 'release'
+    needs:
+      - native_policy
+      - native_tests
+      - native_clippy
+      - native_python
+      - browser_crates
+      - browser_web_ui
+      - tuning_crate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout Oniro
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: oniro
+          persist-credentials: false
+      - name: Set up Oniro
+        uses: ./oniro/.github/actions/setup-oniro
+      - name: Publish oniro_derive, oniro and oniro_cli
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: scripts/ci.sh publish
