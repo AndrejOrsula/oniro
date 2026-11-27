@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <!-- Static host has no CSP header. Scripts and styles stay external. WebAssembly needs wasm-unsafe-eval. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>oniro — WebGPU experiment</title>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    
+    
+    <script src="./demo-kit/theme.js"></script>
+    <link rel="stylesheet" href="./demo-kit/tokens.css" />
+    <script type="module" src="./page/loader.js" data-oniro-js="./oniro_web_gpu-f692bcff87f82e13.js" data-oniro-wasm="./oniro_web_gpu-2084ed6aef115ad5_bg.wasm"></script>
+    
+    
+    
+    <link rel="stylesheet" href="./page/page.css" />
+<link rel="modulepreload" href="./oniro_web_gpu-f692bcff87f82e13.js" crossorigin="anonymous" integrity="sha384-Jip+IH/J+/+EIEKPPNQh3qjng4ZdF9sg5unOXF1zL9dHE6+AFqGEQVmq5oLmL8P4"><link rel="preload" href="./oniro_web_gpu-2084ed6aef115ad5_bg.wasm" crossorigin="anonymous" integrity="sha384-45xer9aKq9K+aRC4V/qB6ylbGD4lRIOhC42Y98psbJeQoBIhD+70knVTZHYxv4AZ" as="fetch" type="application/wasm"></head>
+<body>
+    <canvas id="egui_canvas" role="application" aria-label="oniro WebGPU reinforcement learning demo"></canvas>
+    <div id="webgl-warning">
+      <div>
+        <h2>WebGL2 unavailable</h2>
+        <p>Enable hardware acceleration, then reload. Training also needs WebGPU.</p>
+        <p class="hint">Over SSH? Forward the port and open the demo locally.</p>
+      </div>
+    </div>
+    <div id="wasm-panic" role="alert" hidden></div>
+    <script src="./page/webgl_check.js"></script>
+</body>
+</html>
