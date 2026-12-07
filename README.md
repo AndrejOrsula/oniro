@@ -3,7 +3,7 @@
 Reinforcement learning in Rust, built on [Burn](https://burn.dev) and
 [gymnasium_rs](https://github.com/AndrejOrsula/gymnasium_rs).
 
-![Six training runs in Oniro, replayed in sync until each environment is solved: CartPole and Pendulum from Python, PointMass in WebAssembly, and Taxi, Lander and MountainCarContinuous from Rust.](docs/banner.svg)
+![Six training runs in Oniro, replayed in sync until each environment is solved: CartPole and Pendulum from Python, PointMass in WebAssembly, and Taxi, Lander and MountainCarContinuous from Rust.](https://raw.githubusercontent.com/AndrejOrsula/oniro/main/docs/banner.svg)
 
 **[Train an agent in WASM](https://andrejorsula.github.io/oniro/cpu/)** ·
 [WebGPU](https://andrejorsula.github.io/oniro/gpu/)
@@ -65,5 +65,9 @@ print(oniro.evaluate(run["run_dir"], episodes=10)["mean_return"])
 cargo run --release -p oniro_cli -- run --config examples/cartpole_ppo.toml
 ```
 
-[Examples](examples) · [Python](crates/oniro_py/README.md) · [Tuning](crates/oniro_tuning/README.md) ·
-[WASM](crates/oniro_web/README.md)
+[Examples] · [Python] · [Tuning] · [WASM]
+
+[examples]: https://github.com/AndrejOrsula/oniro/tree/main/examples
+[python]: https://github.com/AndrejOrsula/oniro/blob/main/crates/oniro_py/README.md
+[tuning]: https://github.com/AndrejOrsula/oniro/blob/main/crates/oniro_tuning/README.md
+[wasm]: https://github.com/AndrejOrsula/oniro/blob/main/crates/oniro_web/README.md

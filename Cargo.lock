@@ -4691,7 +4691,7 @@ checksum = "cfe21416a02c693fb9f980befcb230ecc70b0b3d1cc4abf88b9675c4c1457f0c"
 
 [[package]]
 name = "oniro"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "burn",
  "cap-primitives",
@@ -4719,7 +4719,7 @@ dependencies = [
 
 [[package]]
 name = "oniro_cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "oniro",
@@ -4732,7 +4732,7 @@ dependencies = [
 
 [[package]]
 name = "oniro_derive"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "quote",
  "syn 3.0.10",
@@ -4740,7 +4740,7 @@ dependencies = [
 
 [[package]]
 name = "oniro_py"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "oniro",
  "pyo3",

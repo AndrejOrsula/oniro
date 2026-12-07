@@ -93,6 +93,9 @@ inclusion rules change.
 ## Release review
 
 - Confirm the README and crate guides describe behavior implemented by the release.
+- Keep every link and image of the root README absolute. crates.io shows that README for `oniro`,
+  `oniro_cli` and `oniro_derive` and resolves a relative path against the crate's directory;
+  the `release_gate` test checks it.
 - Check links between user guides and the API policy.
 - Confirm both license texts are included in source and binary package metadata.
 - Review the crates.io file lists with `cargo package --list -p <crate>` for `oniro`, `oniro_cli`

@@ -29,3 +29,53 @@ fn public_usage_docs_retain_install_and_browser_contracts() {
         assert!(python_doc.contains("pydantic==2.14.4"));
     }
 }
+
+/// Link and image targets of a Markdown document outside fenced code: inline `[text](target)`
+/// and reference definitions `[label]: target`.
+fn markdown_targets(document: &str) -> Vec<&str> {
+    let mut targets = Vec::new();
+    let mut fenced = false;
+    for line in document.lines() {
+        if line.starts_with("```") {
+            fenced = !fenced;
+            continue;
+        }
+        if fenced {
+            continue;
+        }
+        let definition = line
+            .strip_prefix('[')
+            .and_then(|rest| rest.split_once("]: "));
+        if let Some((_, target)) = definition {
+            targets.push(target.trim());
+        } else {
+            targets.extend(
+                line.split("](")
+                    .skip(1)
+                    .map(|rest| rest.split_once(')').map_or(rest, |(target, _)| target)),
+            );
+        }
+    }
+    targets
+}
+
+/// crates.io shows the root README for `oniro`, `oniro_cli` and `oniro_derive` and resolves a
+/// relative link or image against the crate's directory, where the target does not exist.
+#[test]
+fn readme_links_and_images_are_absolute() {
+    let readme = super::read_repo_file("README.md");
+    let targets = markdown_targets(&readme);
+
+    for target in &targets {
+        assert!(
+            target.starts_with("https://"),
+            "README target `{target}` is relative"
+        );
+    }
+    assert!(
+        targets
+            .iter()
+            .any(|target| target.ends_with("/docs/banner.svg")),
+        "the banner is missing from the README targets {targets:?}"
+    );
+}
