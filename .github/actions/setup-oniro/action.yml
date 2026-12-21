@@ -33,7 +33,7 @@ runs:
     # install-action downloads release binaries and checks them against its recorded hashes.
     - name: Install pinned cargo-deny and cargo-machete
       if: ${{ inputs['policy-tools'] == 'true' }}
-      uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+      uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
       with:
         tool: cargo-deny@0.22.1,cargo-machete@0.10.1
         fallback: none
